@@ -21,3 +21,4 @@ button { font: inherit; background: var(--accent); color: #fff; border: 0; borde
 .table { width: 100%; border-collapse: collapse; }
 .table th, .table td { text-align: left; border-bottom: 1px solid #e6e0ee; padding: 6px 8px; }
 h2 { color: var(--accent); }
+.site-footer { color: var(--muted); text-align: center; margin-top: 24px; }

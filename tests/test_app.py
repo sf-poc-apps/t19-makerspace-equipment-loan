@@ -166,3 +166,37 @@ def test_role_cookie_defaults_to_member_and_invalid_role_rejected():
     c = TestClient(app)
     assert 'value="Member" selected' in c.get("/").text
     assert TestClient(app).post("/role", data={"role": "Admin"}).status_code == 400
+
+
+FOOTER_TEXT = "Built by the software factory POC"
+
+
+def test_footer_on_index_page():
+    r = client().get("/")
+    assert r.status_code == 200
+    assert FOOTER_TEXT in r.text
+    assert r.text.count(FOOTER_TEXT) == 1
+
+
+def test_footer_on_new_form_and_detail_pages():
+    create()
+    req = latest()
+    for path in ("/requests/new", f"/requests/{req['id']}"):
+        page = client().get(path).text
+        assert FOOTER_TEXT in page
+        assert page.count(FOOTER_TEXT) == 1
+
+
+def test_footer_on_form_error_rerender():
+    r = client().post("/requests", data=submit(tool=""))
+    assert r.status_code == 422
+    assert FOOTER_TEXT in r.text
+    assert r.text.count(FOOTER_TEXT) == 1
+
+
+def test_footer_is_static_and_banner_unchanged():
+    create()
+    req = latest()
+    page = client().get(f"/requests/{req['id']}").text
+    assert '<footer class="site-footer">Built by the software factory POC</footer>' in page
+    assert "sf-banner.js" in page
