@@ -81,6 +81,56 @@ class FirestoreStore:
         return existed
 
 
+LOAN_COLLECTION = "loan_requests"
+HISTORY_SUFFIX = "/history"
+_PENDING = "Pending"
+_APPROVED = "Approved"
+_REJECTED = "Rejected"
+
+
+class DecisionError(Exception):
+    """Raised when a decision cannot be applied to a request."""
+
+
+def _history_id(request_id: str) -> str:
+    return LOAN_COLLECTION + "/" + request_id + HISTORY_SUFFIX
+
+
+def create_request(store: Any, data: dict) -> dict:
+    """Create a loan request plus its initial Pending history entry."""
+    doc = store.create(LOAN_COLLECTION, {**data, "status": _PENDING})
+    store.create(_history_id(doc["id"]), {"request_id": doc["id"], "status": _PENDING,
+                                          "role": "Member", "note": "", "timestamp": doc["created_at"]})
+    return doc
+
+
+def list_requests(store: Any, status: str | None = None) -> list[dict]:
+    filters = {"status": status} if status else {}
+    return store.list(LOAN_COLLECTION, order_by="-created_at", **filters)
+
+
+def get_request(store: Any, request_id: str) -> dict | None:
+    return store.get(LOAN_COLLECTION, request_id)
+
+
+def list_history(store: Any, request_id: str) -> list[dict]:
+    return store.list(_history_id(request_id), order_by="timestamp")
+
+
+def decide(store: Any, request_id: str, decision: str, note: str, role: str = "Approver") -> dict:
+    """Approve or reject a Pending request and append a history entry."""
+    current = get_request(store, request_id)
+    if not current:
+        raise DecisionError("not_found")
+    if current["status"] != _PENDING:
+        raise DecisionError("already_decided")
+    status = _APPROVED if decision == "approve" else _REJECTED
+    doc = store.update(LOAN_COLLECTION, request_id, {"status": status}) or current
+    store.create(_history_id(request_id), {"request_id": request_id, "status": status, "role": role,
+                                           "note": note, "timestamp": doc["updated_at"]})
+    return doc
+
+
 def make_store():
     database = os.environ.get("FIRESTORE_DB")
     return FirestoreStore(database) if database else MemoryStore()
