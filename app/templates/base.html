@@ -10,7 +10,19 @@
 </head>
 <body>
   <main class="container">
+    <nav class="row">
+      <a href="/">Requests</a>
+      <form method="post" action="/role" class="inline roleswitch">
+        <label>Viewing as
+          <select name="role" onchange="this.form.submit()">
+            <option value="Member" {% if role == "Member" %}selected{% endif %}>Member</option>
+            <option value="Approver" {% if role == "Approver" %}selected{% endif %}>Approver</option>
+          </select>
+        </label>
+      </form>
+    </nav>
     {% block content %}{% endblock %}
   </main>
+  <footer class="site-footer">Built by the software factory POC</footer>
 </body>
 </html>

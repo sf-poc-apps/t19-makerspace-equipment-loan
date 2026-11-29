@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Request {{ req.id }}{% endblock %}
+{% block content %}
+<h1>{{ req.tool }}</h1>
+<p class="muted">Requested by {{ req.display_name }} for {{ req.start_date }} &rarr; {{ req.end_date }}</p>
+<p>Reason: {{ req.reason }}</p>
+<p><span class="badge {{ req.status }}">{{ req.status }}</span></p>
+
+<h2>History</h2>
+<table class="table">
+  <thead><tr><th>Status</th><th>Role</th><th>Note</th><th>Timestamp</th></tr></thead>
+  <tbody>
+    {% for h in history %}
+    <tr>
+      <td><span class="badge {{ h.status }}">{{ h.status }}</span></td>
+      <td>{{ h.role }}</td>
+      <td>{{ h.note }}</td>
+      <td>{{ h.timestamp }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% if role == "Approver" and req.status == "Pending" %}
+<h2>Decision</h2>
+<form method="post" action="/requests/{{ req.id }}/decision" class="card">
+  <label>Note (required) <textarea name="note" required maxlength="1000" rows="3"></textarea></label>
+  <button name="decision" value="approve">Approve</button>
+  <button name="decision" value="reject">Reject</button>
+</form>
+{% endif %}
+{% endblock %}

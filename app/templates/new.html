@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}New loan request{% endblock %}
+{% block content %}
+<h1>New loan request</h1>
+{% if errors %}
+<ul class="errors">
+  {% for e in errors %}<li>{{ e }}</li>{% endfor %}
+</ul>
+{% endif %}
+<form method="post" action="/requests" class="card">
+  <label>Display name (a nickname, not personal data) <input name="display_name" required maxlength="80" value="{{ form.display_name }}"></label>
+  <label>Tool <input name="tool" required maxlength="120" value="{{ form.tool }}"></label>
+  <label>Start date <input name="start_date" type="date" required value="{{ form.start_date }}"></label>
+  <label>End date <input name="end_date" type="date" required value="{{ form.end_date }}"></label>
+  <label>Reason <textarea name="reason" required maxlength="1000" rows="3">{{ form.reason }}</textarea></label>
+  <button type="submit">Submit request</button>
+</form>
+{% endblock %}
